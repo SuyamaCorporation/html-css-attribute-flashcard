@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HTML/CSS属性 フラッシュカード学習</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  .card-scene { perspective: 1000px; }
+  .card-inner { position: relative; width: 100%; height: 220px; transition: transform 0.5s; transform-style: preserve-3d; cursor: pointer; }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 1rem; display: flex; flex-direction: column; justify-content: center; align-items: center; padding: 1.5rem; }
+  .card-front { background: linear-gradient(135deg, #1e3a5f, #2563eb); color: white; }
+  .card-back { background: white; transform: rotateY(180deg); border: 2px solid #e5e7eb; }
+  .rating-btn { transition: all 0.15s; }
+  .rating-btn:hover { transform: scale(1.05); }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen font-sans">
+<div class="max-w-2xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-center text-gray-800 mb-1">HTML/CSS フラッシュカード</h1>
+  <p class="text-center text-gray-500 text-sm mb-6">SM-2間隔反復で効率的に習得</p>
+
+  <!-- フィルターバー -->
+  <div class="bg-white rounded-xl shadow px-4 py-3 mb-4 flex flex-wrap gap-2 items-center">
+    <span class="text-xs text-gray-500 font-medium">カテゴリ:</span>
+    <button class="cat-btn badge bg-blue-100 text-blue-700 cursor-pointer" data-cat="all" aria-pressed="true">全て</button>
+    <button class="cat-btn badge bg-orange-100 text-orange-700 cursor-pointer" data-cat="html-structure" aria-pressed="false">HTML構造</button>
+    <button class="cat-btn badge bg-green-100 text-green-700 cursor-pointer" data-cat="html-form" aria-pressed="false">フォーム</button>
+    <button class="cat-btn badge bg-purple-100 text-purple-700 cursor-pointer" data-cat="html-media" aria-pressed="false">メディア</button>
+    <button class="cat-btn badge bg-pink-100 text-pink-700 cursor-pointer" data-cat="css-layout" aria-pressed="false">CSSレイアウト</button>
+    <button class="cat-btn badge bg-yellow-100 text-yellow-700 cursor-pointer" data-cat="css-text" aria-pressed="false">CSSテキスト</button>
+    <button class="cat-btn badge bg-red-100 text-red-700 cursor-pointer" data-cat="css-visual" aria-pressed="false">CSS視覚</button>
+    <button class="cat-btn badge bg-teal-100 text-teal-700 cursor-pointer" data-cat="css-anim" aria-pressed="false">CSSアニメ</button>
+  </div>
+
+  <!-- 進捗バー -->
+  <div class="bg-white rounded-xl shadow px-4 py-3 mb-4">
+    <div class="flex justify-between text-xs text-gray-500 mb-1">
+      <span id="progress-label">学習中: 0 / 0 枚</span>
+      <span id="mastered-label">習得済み: 0 枚</span>
+    </div>
+    <div class="w-full bg-gray-200 rounded-full h-2">
+      <div id="progress-bar" class="bg-blue-500 h-2 rounded-full transition-all" style="width:0%"></div>
+    </div>
+  </div>
+
+  <!-- カード -->
+  <div class="card-scene mb-4" id="card-area">
+    <div class="card-inner" id="card-inner" role="button" tabindex="0" aria-label="カードをクリックして裏返す">
+      <div class="card-face card-front">
+        <div class="text-xs opacity-70 mb-2" id="card-category-badge"></div>
+        <div class="text-4xl font-mono font-bold mb-2 text-center" id="card-front-text"></div>
+        <div class="text-sm opacity-70">クリックして裏返す</div>
+      </div>
+      <div class="card-face card-back">
+        <div class="w-full">
+          <div class="text-xs text-gray-400 mb-1" id="card-type-label"></div>
+          <div class="text-lg font-bold text-gray-800 mb-2" id="card-back-title"></div>
+          <div class="text-sm text-gray-600 mb-3 leading-relaxed" id="card-description"></div>
+          <div class="bg-gray-900 text-green-400 rounded-lg px-3 py-2 text-xs font-mono" id="card-example"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 終了時メッセージ -->
+  <div id="done-msg" class="hidden bg-green-50 border border-green-200 rounded-xl p-6 text-center mb-4">
+    <div class="text-4xl mb-2">🎉</div>
+    <p class="text-green-700 font-bold text-lg mb-1">本日の学習分が完了しました！</p>
+    <p class="text-green-600 text-sm">間隔反復で次回出題されるカードが計算されています。</p>
+  </div>
+
+  <!-- 評価ボタン（裏面表示後） -->
+  <div id="rating-area" class="hidden bg-white rounded-xl shadow p-4">
+    <p class="text-center text-sm text-gray-600 mb-3">この単語の難しさは？</p>
+    <div class="grid grid-cols-4 gap-2">
+      <button class="rating-btn bg-red-500 hover:bg-red-600 text-white py-2 rounded-xl text-xs font-bold" data-q="0" aria-label="全く覚えられない">全然<br>ダメ</button>
+      <button class="rating-btn bg-orange-400 hover:bg-orange-500 text-white py-2 rounded-xl text-xs font-bold" data-q="2" aria-label="難しかった">難しい</button>
+      <button class="rating-btn bg-blue-500 hover:bg-blue-600 text-white py-2 rounded-xl text-xs font-bold" data-q="3" aria-label="少し迷った">まあまあ</button>
+      <button class="rating-btn bg-green-500 hover:bg-green-600 text-white py-2 rounded-xl text-xs font-bold" data-q="5" aria-label="完全に覚えた">完璧!</button>
+    </div>
+  </div>
+
+  <!-- リセット -->
+  <div class="text-center mt-4">
+    <button id="btn-reset" class="text-xs text-gray-400 hover:text-red-500 transition" aria-label="進捗をリセット">進捗リセット</button>
+  </div>
+</div>
+
+<script>
+// ===== カードデータ =====
+const CARDS = [
+  // HTML構造
+  { id:'h01', cat:'html-structure', name:'<html>', desc:'HTMLドキュメントのルート要素。lang属性で言語を指定する。', example:'<html lang="ja">' },
+  { id:'h02', cat:'html-structure', name:'<head>', desc:'メタデータを格納する要素。title/meta/link/scriptを子要素に持つ。', example:'<head><title>ページ</title></head>' },
+  { id:'h03', cat:'html-structure', name:'<body>', desc:'ブラウザに表示されるコンテンツを含む要素。', example:'<body>コンテンツ</body>' },
+  { id:'h04', cat:'html-structure', name:'<header>', desc:'ページや記事のヘッダー部分を表すセマンティック要素。', example:'<header><h1>サイト名</h1></header>' },
+  { id:'h05', cat:'html-structure', name:'<nav>', desc:'ナビゲーションリンクのグループを表す要素。', example:'<nav><a href="/">ホーム</a></nav>' },
+  { id:'h06', cat:'html-structure', name:'<main>', desc:'ページの主要コンテンツを表す要素。1ページに1つ。', example:'<main><article>...</article></main>' },
+  { id:'h07', cat:'html-structure', name:'<section>', desc:'テーマ別コンテンツのセクションを表す要素。', example:'<section><h2>概要</h2><p>...</p></section>' },
+  { id:'h08', cat:'html-structure', name:'<article>', desc:'独立して配布可能なコンテンツ（ブログ記事等）を表す。', example:'<article><h2>記事タイトル</h2></article>' },
+  { id:'h09', cat:'html-structure', name:'<aside>', desc:'主コンテンツと間接的に関連するサイドバー等を表す。', example:'<aside>関連リンク</aside>' },
+  { id:'h10', cat:'html-structure', name:'<footer>', desc:'ページや記事のフッターを表すセマンティック要素。', example:'<footer>&copy; 2026</footer>' },
+  { id:'h11', cat:'html-structure', name:'<div>', desc:'ブロックレベルの汎用コンテナ。スタイリング・グループ化に使用。', example:'<div class="container">...</div>' },
+  { id:'h12', cat:'html-structure', name:'<span>', desc:'インラインの汎用コンテナ。テキストの一部をスタイリングする際に使用。', example:'<span class="highlight">重要</span>' },
+  { id:'h13', cat:'html-structure', name:'<p>', desc:'段落を表す要素。前後にマージンが自動付与される。', example:'<p>テキスト段落。</p>' },
+  { id:'h14', cat:'html-structure', name:'<h1>〜<h6>', desc:'見出しレベル1〜6。SEO・アクセシビリティに重要。', example:'<h1>大見出し</h1><h2>中見出し</h2>' },
+  { id:'h15', cat:'html-structure', name:'<ul>', desc:'順序なしリスト。箇条書きに使用。子要素はli。', example:'<ul><li>りんご</li><li>みかん</li></ul>' },
+  { id:'h16', cat:'html-structure', name:'<ol>', desc:'順序付きリスト（番号付き）。子要素はli。', example:'<ol><li>手順1</li><li>手順2</li></ol>' },
+  { id:'h17', cat:'html-structure', name:'<a>', desc:'ハイパーリンク要素。href属性でURL、target="_blank"で新タブ。', example:'<a href="https://example.com" target="_blank">リンク</a>' },
+  { id:'h18', cat:'html-structure', name:'<table>', desc:'表形式データを表す要素。thead/tbody/tr/th/tdと組み合わせる。', example:'<table><tr><th>名前</th><td>値</td></tr></table>' },
+  // フォーム
+  { id:'f01', cat:'html-form', name:'<form>', desc:'フォームコンテナ。action属性で送信先、method属性でHTTPメソッドを指定。', example:'<form action="/submit" method="post">' },
+  { id:'f02', cat:'html-form', name:'<input>', desc:'入力フィールド。type属性でtext/email/password/number/checkbox/radio等を指定。', example:'<input type="email" required>' },
+  { id:'f03', cat:'html-form', name:'<textarea>', desc:'複数行テキスト入力。rows/cols属性でサイズを指定。', example:'<textarea rows="4" cols="40"></textarea>' },
+  { id:'f04', cat:'html-form', name:'<select>', desc:'ドロップダウン選択。子要素のoptionで選択肢を定義。', example:'<select><option value="a">A</option></select>' },
+  { id:'f05', cat:'html-form', name:'<button>', desc:'クリック可能なボタン。type="submit"でフォーム送信、"button"で汎用。', example:'<button type="submit">送信</button>' },
+  { id:'f06', cat:'html-form', name:'<label>', desc:'フォームコントロールのラベル。for属性でidを紐付けアクセシビリティを向上。', example:'<label for="name">名前:</label><input id="name">' },
+  { id:'f07', cat:'html-form', name:'placeholder', desc:'input/textareaの入力前に表示するヒントテキスト属性。', example:'<input placeholder="例: 山田 太郎">' },
+  { id:'f08', cat:'html-form', name:'required', desc:'フォーム送信時に必須入力を強制するHTML属性。', example:'<input type="text" required>' },
+  // メディア
+  { id:'m01', cat:'html-media', name:'<img>', desc:'画像を埋め込む要素。src/alt/width/height属性を設定。altはアクセシビリティに必須。', example:'<img src="photo.jpg" alt="説明文" width="300">' },
+  { id:'m02', cat:'html-media', name:'<video>', desc:'動画を埋め込む要素。controls属性でUIを表示、autoplay/muted/loopも指定可。', example:'<video src="movie.mp4" controls></video>' },
+  { id:'m03', cat:'html-media', name:'<audio>', desc:'音声を埋め込む要素。controls属性でUI表示。', example:'<audio src="sound.mp3" controls></audio>' },
+  { id:'m04', cat:'html-media', name:'<canvas>', desc:'JavaScriptで2D/3Dグラフィックを描画する領域を定義する要素。', example:'<canvas id="myCanvas" width="400" height="300"></canvas>' },
+  { id:'m05', cat:'html-media', name:'<iframe>', desc:'別ページやコンテンツを埋め込む要素。src属性でURL指定。', example:'<iframe src="https://example.com" width="600" height="400"></iframe>' },
+  { id:'m06', cat:'html-media', name:'<svg>', desc:'ベクターグラフィックをインラインで埋め込む要素。拡大縮小しても鮮明。', example:'<svg width="100" height="100"><circle cx="50" cy="50" r="40"/></svg>' },
+  // CSSレイアウト
+  { id:'c01', cat:'css-layout', name:'display', desc:'要素の表示形式を指定。block/inline/flex/grid/none等の値を持つ。', example:'display: flex;' },
+  { id:'c02', cat:'css-layout', name:'flexbox', desc:'1次元レイアウトシステム。flex-direction/justify-content/align-itemsで配置制御。', example:'display: flex; justify-content: center; align-items: center;' },
+  { id:'c03', cat:'css-layout', name:'grid', desc:'2次元レイアウトシステム。grid-template-columns/rowsで列行を定義。', example:'display: grid; grid-template-columns: 1fr 2fr 1fr;' },
+  { id:'c04', cat:'css-layout', name:'position', desc:'要素の配置方法。static/relative/absolute/fixed/stickyを指定。', example:'position: absolute; top: 0; left: 0;' },
+  { id:'c05', cat:'css-layout', name:'margin', desc:'要素の外側の余白。margin: top right bottom left の順（または一括指定）。', example:'margin: 16px auto;' },
+  { id:'c06', cat:'css-layout', name:'padding', desc:'要素の内側の余白（ボーダーとコンテンツの間）。', example:'padding: 8px 16px;' },
+  { id:'c07', cat:'css-layout', name:'box-sizing', desc:'要素の幅・高さの計算方法。border-boxにするとpadding/borderを含めて計算。', example:'box-sizing: border-box;' },
+  { id:'c08', cat:'css-layout', name:'z-index', desc:'要素の重ね順を整数で指定。positionが非staticの場合に有効。', example:'z-index: 100;' },
+  { id:'c09', cat:'css-layout', name:'overflow', desc:'コンテンツがはみ出た場合の処理。hidden/scroll/auto/visibleを指定。', example:'overflow: hidden;' },
+  { id:'c10', cat:'css-layout', name:'gap', desc:'flex/gridコンテナの子要素間の間隔を指定するプロパティ。', example:'gap: 16px;' },
+  { id:'c11', cat:'css-layout', name:'width / height', desc:'要素の幅・高さを指定。px/em/rem/%/vw/vh/auto等の単位を使用。', example:'width: 100%; max-width: 1200px;' },
+  { id:'c12', cat:'css-layout', name:'float', desc:'要素を左右に浮かせてテキストを回り込ませる古典的プロパティ。', example:'float: left; clear: both;' },
+  // CSSテキスト
+  { id:'t01', cat:'css-text', name:'font-size', desc:'フォントサイズを指定。px/em/rem/vw等の単位を使用。remがおすすめ。', example:'font-size: 1.125rem;' },
+  { id:'t02', cat:'css-text', name:'font-weight', desc:'フォントの太さ。100〜900の数値またはbold/normalを指定。', example:'font-weight: 700;' },
+  { id:'t03', cat:'css-text', name:'font-family', desc:'フォントファミリーを指定。複数指定でフォールバックを設定。', example:'font-family: "Helvetica", sans-serif;' },
+  { id:'t04', cat:'css-text', name:'line-height', desc:'行の高さ。単位なしの数値（例: 1.6）はフォントサイズとの比率。', example:'line-height: 1.6;' },
+  { id:'t05', cat:'css-text', name:'text-align', desc:'テキストの水平配置。left/center/right/justifyを指定。', example:'text-align: center;' },
+  { id:'t06', cat:'css-text', name:'color', desc:'テキストの色を指定。hex/#rgb/名前/hsl()/rgba()等を使用。', example:'color: #1e40af;' },
+  { id:'t07', cat:'css-text', name:'text-decoration', desc:'テキストの装飾。underline/line-through/none等を指定。', example:'text-decoration: underline;' },
+  { id:'t08', cat:'css-text', name:'letter-spacing', desc:'文字間隔（字間）を指定するプロパティ。px/emで指定。', example:'letter-spacing: 0.05em;' },
+  { id:'t09', cat:'css-text', name:'white-space', desc:'空白文字の扱いを指定。nowrapで折り返し禁止、pre-wrapで改行保持。', example:'white-space: nowrap;' },
+  { id:'t10', cat:'css-text', name:'text-overflow', desc:'はみ出したテキストの表示方法。ellipsisで「…」を付与。', example:'text-overflow: ellipsis; overflow: hidden; white-space: nowrap;' },
+  // CSS視覚
+  { id:'v01', cat:'css-visual', name:'background', desc:'背景を一括指定するショートハンドプロパティ。色/画像/サイズ/位置等。', example:'background: linear-gradient(135deg, #667eea, #764ba2);' },
+  { id:'v02', cat:'css-visual', name:'border', desc:'ボーダーを一括指定。幅/スタイル/色を同時指定。', example:'border: 2px solid #e5e7eb;' },
+  { id:'v03', cat:'css-visual', name:'border-radius', desc:'要素のコーナーを丸くするプロパティ。50%で円形に。', example:'border-radius: 8px;' },
+  { id:'v04', cat:'css-visual', name:'box-shadow', desc:'要素にドロップシャドウを付与するプロパティ。', example:'box-shadow: 0 4px 6px rgba(0,0,0,0.1);' },
+  { id:'v05', cat:'css-visual', name:'opacity', desc:'要素の透明度を0〜1で指定（0=完全透明/1=不透明）。', example:'opacity: 0.8;' },
+  { id:'v06', cat:'css-visual', name:'filter', desc:'要素にフィルター効果を適用。blur/brightness/contrast等。', example:'filter: blur(4px) brightness(1.2);' },
+  { id:'v07', cat:'css-visual', name:'cursor', desc:'マウスカーソルの形状を指定。pointer（手）/default/text等。', example:'cursor: pointer;' },
+  { id:'v08', cat:'css-visual', name:'outline', desc:'要素の外側に描かれる線。ボーダーとは異なりレイアウトに影響しない。', example:'outline: 2px solid blue; outline-offset: 2px;' },
+  // CSSアニメ
+  { id:'a01', cat:'css-anim', name:'transition', desc:'CSSプロパティ変化にアニメーションを付与。プロパティ/時間/イージング/遅延を指定。', example:'transition: all 0.3s ease;' },
+  { id:'a02', cat:'css-anim', name:'animation', desc:'keyframesと組み合わせてアニメーションを定義。名前/時間/反復等を指定。', example:'animation: spin 1s linear infinite;' },
+  { id:'a03', cat:'css-anim', name:'@keyframes', desc:'アニメーションの各フレームを定義するアットルール。', example:'@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }' },
+  { id:'a04', cat:'css-anim', name:'transform', desc:'要素の変形（回転/拡縮/移動/傾き）。translate/scale/rotate/skew等。', example:'transform: translateX(10px) scale(1.05) rotate(45deg);' },
+  { id:'a05', cat:'css-anim', name:'will-change', desc:'ブラウザにアニメーション予定のプロパティを事前通知し最適化するプロパティ。', example:'will-change: transform, opacity;' },
+];
+
+// ===== SM-2アルゴリズム =====
+const STORAGE_KEY = 'flashcard-sm2-v1';
+function loadProgress() {
+  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {}; } catch { return {}; }
+}
+function saveProgress(p) { localStorage.setItem(STORAGE_KEY, JSON.stringify(p)); }
+
+function sm2(card, q) {
+  // q: 0-5 (品質評価)
+  let ef = card.ef !== undefined ? card.ef : 2.5;
+  let interval = card.interval || 1;
+  let repetitions = card.repetitions || 0;
+
+  if (q >= 3) {
+    if (repetitions === 0) interval = 1;
+    else if (repetitions === 1) interval = 6;
+    else interval = Math.round(interval * ef);
+    repetitions++;
+  } else {
+    repetitions = 0;
+    interval = 1;
+  }
+
+  ef = Math.max(1.3, ef + (0.1 - (5-q)*(0.08 + (5-q)*0.02)));
+  const nextDue = Date.now() + interval * 86400000;
+  return { ef, interval, repetitions, nextDue, lastQ: q };
+}
+
+let progress = loadProgress();
+let currentFilter = 'all';
+let dueCards = [];
+let currentCardIdx = 0;
+let isFlipped = false;
+
+function getDueCards() {
+  const now = Date.now();
+  let pool = CARDS.filter(c => currentFilter === 'all' || c.cat === currentFilter);
+  // 期限切れ or 未学習を優先
+  pool = pool.filter(c => {
+    const p = progress[c.id];
+    if (!p) return true;
+    return p.nextDue <= now;
+  });
+  // 未学習を先に、次いで期限順
+  pool.sort((a, b) => {
+    const pa = progress[a.id], pb = progress[b.id];
+    if (!pa && !pb) return 0;
+    if (!pa) return -1;
+    if (!pb) return 1;
+    return pa.nextDue - pb.nextDue;
+  });
+  return pool;
+}
+
+function getCategoryLabel(cat) {
+  const labels = {
+    'html-structure': 'HTML構造', 'html-form': 'フォーム',
+    'html-media': 'メディア', 'css-layout': 'CSSレイアウト',
+    'css-text': 'CSSテキスト', 'css-visual': 'CSS視覚', 'css-anim': 'CSSアニメ'
+  };
+  return labels[cat] || cat;
+}
+
+function updateProgress() {
+  const total = CARDS.filter(c => currentFilter === 'all' || c.cat === currentFilter).length;
+  const mastered = CARDS.filter(c => {
+    if (currentFilter !== 'all' && c.cat !== currentFilter) return false;
+    const p = progress[c.id];
+    return p && p.repetitions >= 2;
+  }).length;
+  const due = dueCards.length;
+  document.getElementById('progress-label').textContent = `学習中: ${currentCardIdx + 1} / ${due} 枚`;
+  document.getElementById('mastered-label').textContent = `習得済み: ${mastered} / ${total} 枚`;
+  document.getElementById('progress-bar').style.width = total > 0 ? (mastered/total*100)+'%' : '0%';
+}
+
+function showCard(card) {
+  isFlipped = false;
+  document.getElementById('card-inner').classList.remove('flipped');
+  document.getElementById('card-category-badge').textContent = getCategoryLabel(card.cat);
+  document.getElementById('card-front-text').textContent = card.name;
+  document.getElementById('card-type-label').textContent = getCategoryLabel(card.cat);
+  document.getElementById('card-back-title').textContent = card.name;
+  document.getElementById('card-description').textContent = card.desc;
+  document.getElementById('card-example').textContent = card.example;
+  document.getElementById('rating-area').classList.add('hidden');
+  document.getElementById('done-msg').classList.add('hidden');
+  document.getElementById('card-area').classList.remove('hidden');
+  updateProgress();
+}
+
+function flipCard() {
+  if (dueCards.length === 0) return;
+  isFlipped = !isFlipped;
+  document.getElementById('card-inner').classList.toggle('flipped', isFlipped);
+  if (isFlipped) {
+    document.getElementById('rating-area').classList.remove('hidden');
+  }
+}
+
+function rateCard(q) {
+  const card = dueCards[currentCardIdx];
+  const prev = progress[card.id] || {};
+  progress[card.id] = sm2({ ef: prev.ef, interval: prev.interval, repetitions: prev.repetitions }, q);
+  saveProgress(progress);
+
+  currentCardIdx++;
+  if (currentCardIdx >= dueCards.length) {
+    // セッション完了
+    document.getElementById('card-area').classList.add('hidden');
+    document.getElementById('rating-area').classList.add('hidden');
+    document.getElementById('done-msg').classList.remove('hidden');
+    const total = CARDS.filter(c => currentFilter === 'all' || c.cat === currentFilter).length;
+    const mastered = CARDS.filter(c => {
+      if (currentFilter !== 'all' && c.cat !== currentFilter) return false;
+      const p = progress[c.id];
+      return p && p.repetitions >= 2;
+    }).length;
+    document.getElementById('mastered-label').textContent = `習得済み: ${mastered} / ${total} 枚`;
+    document.getElementById('progress-bar').style.width = total > 0 ? (mastered/total*100)+'%' : '0%';
+    document.getElementById('progress-label').textContent = `学習中: 完了`;
+    return;
+  }
+  showCard(dueCards[currentCardIdx]);
+}
+
+function startSession() {
+  dueCards = getDueCards();
+  currentCardIdx = 0;
+  if (dueCards.length === 0) {
+    document.getElementById('card-area').classList.add('hidden');
+    document.getElementById('done-msg').classList.remove('hidden');
+    document.getElementById('progress-label').textContent = '本日分: 0枚';
+    return;
+  }
+  document.getElementById('done-msg').classList.add('hidden');
+  document.getElementById('card-area').classList.remove('hidden');
+  showCard(dueCards[currentCardIdx]);
+}
+
+// イベント
+document.getElementById('card-inner').addEventListener('click', flipCard);
+document.getElementById('card-inner').addEventListener('keydown', e => {
+  if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); flipCard(); }
+});
+
+document.querySelectorAll('.rating-btn').forEach(btn => {
+  btn.addEventListener('click', () => rateCard(parseInt(btn.dataset.q)));
+});
+
+document.querySelectorAll('.cat-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.cat-btn').forEach(b => b.setAttribute('aria-pressed','false'));
+    btn.setAttribute('aria-pressed','true');
+    currentFilter = btn.dataset.cat;
+    startSession();
+  });
+});
+
+document.getElementById('btn-reset').addEventListener('click', () => {
+  if (confirm('進捗データを全てリセットしますか？')) {
+    progress = {}; saveProgress(progress); startSession();
+  }
+});
+
+// キーボード評価ショートカット
+document.addEventListener('keydown', e => {
+  if (!isFlipped) return;
+  if (e.key === '1') rateCard(0);
+  if (e.key === '2') rateCard(2);
+  if (e.key === '3') rateCard(3);
+  if (e.key === '4') rateCard(5);
+});
+
+startSession();
+</script>
+</body>
+</html>
